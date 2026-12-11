@@ -19,7 +19,7 @@ Benefit Plan access still applies. Staff can edit or delete their own records wh
 
 ## Training hub entry
 
-Jobs Now and UMEP hub integration and role verification are tracked in [issue #56](https://github.com/nlgfc2024/openimis-be-project_social_protection_py/issues/56). Add the module to each backend hub?s `openimis.json` after this PR is merged and use the release ref for that hub.
+Jobs Now and UMEP hub integration and role verification are tracked in [issue #56](https://github.com/nlgfc2024/openimis-be-project_social_protection_py/issues/56). Add the module to each backend hub's `openimis.json` after this PR is merged and use the release ref for that hub.
 
 ```json
 {
@@ -30,6 +30,6 @@ Jobs Now and UMEP hub integration and role verification are tracked in [issue #5
 
 ## Existing installations
 
-Apply `python manage.py migrate business_monitoring`. Confirm with the deployment owner whether the original Social Protection implementation was enabled on UAT or any other target. Use the import only where legacy monitoring forms or records must be transferred. Check the paid and unpaid worker labels in the imported configuration and include ?(exclude owners)? where appropriate. Pause monitoring writes during that cutover. Run `python manage.py import_legacy_business_monitoring --dry-run` first, then run it again without `--dry-run`. The command copies configuration and preserves record IDs, programme enrolment links, dates, and deleted status. Existing destination records and programme definitions take precedence. The legacy source stays available for comparison, and rerunning the command does not duplicate records. Earlier answer versions and editors were not recorded by the original implementation.
+Apply `python manage.py migrate business_monitoring`. Confirm with the deployment owner whether the original Social Protection implementation was enabled on UAT or any other target. Use the import only where legacy monitoring forms or records must be transferred. Check the paid and unpaid worker labels in the imported configuration and include "(exclude owners)" where appropriate. Pause monitoring writes during that cutover. Run `python manage.py import_legacy_business_monitoring --dry-run` first, then run it again without `--dry-run`. The command copies configuration and preserves record IDs, programme enrolment links, dates, and deleted status. Existing destination records and programme definitions take precedence. The legacy source stays available for comparison, and rerunning the command does not duplicate records. Earlier answer versions and editors were not recorded by the original implementation.
 
 Load the matching frontend module after the backend is available. The original Social Protection implementation must be absent from the running schema so only the standalone module owns these GraphQL fields.
