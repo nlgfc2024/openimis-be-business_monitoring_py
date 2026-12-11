@@ -15,7 +15,7 @@ Assign the following **Business Monitoring** rights in Role Management after dep
 
 Give monitoring reviewers **View**. Give field staff **View** and **Submit**. Add **Edit** to roles responsible for corrections and **Delete** to roles authorised to remove records. Assign these rights alongside the user's existing Benefit Plan access. On sites with legacy grants, reassign the new IDs to the corresponding authorised roles. The legacy import does not carry over old permission IDs.
 
-Benefit Plan access still applies. Staff can edit or delete their own records when granted the corresponding permission. MIS administrators can act on other records within their access. Edits and deletions retain the previous answers and the user who made the change in Django history.
+Benefit Plan access still applies. Staff with Edit can edit their own records. MIS administrators can edit other records within their access. Staff with Delete can remove any monitoring record within their Benefit Plan access. Edits and deletions retain the previous answers and the user who made the change in Django history.
 
 ## Training hub entry
 

@@ -6,7 +6,7 @@ from unittest.mock import patch
 from uuid import uuid4
 
 import graphene
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.management import call_command
 from django.utils import timezone
 from core.models import ModuleConfiguration
@@ -88,7 +88,18 @@ class SubmissionLifecycleTest(TestCase):
             self.assertEqual([item.history_user_id for item in versions], [self.submitter.pk, self.editor.pk])
             self.assertEqual(record.form["version"], version)
 
-            DeleteBusinessMonitoringRecord.mutate(None, editor, **arguments, record_id=record.pk)
+            with patch("business_monitoring.schema._owns_record_or_is_admin", return_value=False):
+                records = graphene.Schema(query=Query).execute(
+                    "query($id: UUID!){businessMonitoringRecords(enrolmentId:$id,enrolmentType:GROUP)"
+                    "{canDelete canEdit}}",
+                    variable_values={"id": str(self.enrolment.pk)}, context_value=editor.context,
+                )
+                self.assertIsNone(records.errors)
+                self.assertEqual(records.data["businessMonitoringRecords"], [{"canDelete": True, "canEdit": False}])
+                with patch("business_monitoring.access.can_monitor", return_value=False):
+                    with self.assertRaises(PermissionDenied):
+                        DeleteBusinessMonitoringRecord.mutate(None, editor, **arguments, record_id=record.pk)
+                DeleteBusinessMonitoringRecord.mutate(None, editor, **arguments, record_id=record.pk)
             record.refresh_from_db()
             self.assertTrue(record.is_deleted)
             self.assertEqual(record.history.latest().history_user_id, self.editor.pk)

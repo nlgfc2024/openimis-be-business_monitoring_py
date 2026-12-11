@@ -62,14 +62,14 @@ def _owns_record_or_is_admin(user, record):
     )
 
 
-def _managed_record(user, enrolment_id, enrolment_type, record_id, permission_key):
+def _managed_record(user, enrolment_id, enrolment_type, record_id, permission_key, *, require_owner=True):
     enrolment = monitoring_enrolment(
         user, enrolment_id, enrolment_type, monitoring_configuration()[permission_key],
     )
     record = BusinessMonitoringRecord.objects.select_for_update().filter(
         pk=record_id, is_deleted=False, **_record_scope(enrolment),
     ).first()
-    if record is None or not _owns_record_or_is_admin(user, record):
+    if record is None or (require_owner and not _owns_record_or_is_admin(user, record)):
         raise PermissionDenied("The monitoring record is unavailable.")
     return record
 
@@ -121,7 +121,7 @@ class Query(graphene.ObjectType):
         for record in records:
             in_scope = _owns_record_or_is_admin(user, record)
             record.can_edit = in_scope and can_edit
-            record.can_delete = in_scope and can_delete
+            record.can_delete = can_delete
             record.can_manage = record.can_edit or record.can_delete
         return records
 
@@ -236,7 +236,7 @@ class DeleteBusinessMonitoringRecord(graphene.Mutation):
     def mutate(cls, root, info, enrolment_id, enrolment_type, record_id):
         record = _managed_record(
             info.context.user, enrolment_id, enrolment_type, record_id,
-            "gql_business_monitoring_delete_perms",
+            "gql_business_monitoring_delete_perms", require_owner=False,
         )
         record._history_user = info.context.user
         record.delete(user=info.context.user)
