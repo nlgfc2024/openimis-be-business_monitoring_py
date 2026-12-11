@@ -53,13 +53,13 @@
         },
         {
           "key": "paid_workers",
-          "label": "Paid workers",
+          "label": "Paid workers (exclude owners)",
           "type": "integer",
           "min": 0
         },
         {
           "key": "unpaid_workers",
-          "label": "Unpaid workers",
+          "label": "Unpaid workers (exclude owners)",
           "type": "integer",
           "min": 0
         },
