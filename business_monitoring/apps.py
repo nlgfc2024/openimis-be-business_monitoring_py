@@ -6,10 +6,10 @@ from business_monitoring.configuration import validate_monitoring_configuration
 
 DEFAULT_CONFIG = {
     "programmes": {},
-    "gql_business_monitoring_view_perms": ["171007"],
-    "gql_business_monitoring_submit_perms": ["171008"],
-    "gql_business_monitoring_edit_perms": ["171009"],
-    "gql_business_monitoring_delete_perms": ["171010"],
+    "gql_business_monitoring_view_perms": ["172001"],
+    "gql_business_monitoring_submit_perms": ["172002"],
+    "gql_business_monitoring_edit_perms": ["172003"],
+    "gql_business_monitoring_delete_perms": ["172004"],
 }
 PERMISSION_KEYS = tuple(key for key in DEFAULT_CONFIG if key.endswith("_perms"))
 

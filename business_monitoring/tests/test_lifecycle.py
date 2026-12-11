@@ -112,7 +112,10 @@ class SubmissionLifecycleTest(TestCase):
         }
         ModuleConfiguration.objects.create(
             module="social_protection", layer="be", version="test",
-            config=json.dumps({"business_monitoring": FORM}),
+            config=json.dumps({
+                "business_monitoring": FORM,
+                "gql_business_monitoring_view_perms": ["171007"],
+            }),
         )
         target = "business_monitoring.management.commands.import_legacy_business_monitoring._legacy_rows"
         with patch(target, side_effect=lambda: [deepcopy(row)]):
@@ -127,5 +130,6 @@ class SubmissionLifecycleTest(TestCase):
         self.assertEqual(record.form, row["form"])
         self.assertEqual(record.date_submitted, now)
         self.assertEqual(record.history.count(), 1)
-        self.assertEqual(ModuleConfiguration.objects.get(module="business_monitoring")._cfg["programmes"],
-                         FORM["programmes"])
+        config = ModuleConfiguration.objects.get(module="business_monitoring")._cfg
+        self.assertEqual(config["programmes"], FORM["programmes"])
+        self.assertNotIn("gql_business_monitoring_view_perms", config)

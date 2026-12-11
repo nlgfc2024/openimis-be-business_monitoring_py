@@ -9,7 +9,6 @@ from django.db.models import Q
 from django.utils import timezone
 from simple_history.utils import bulk_create_with_history
 
-from business_monitoring.apps import PERMISSION_KEYS
 from business_monitoring.models import BusinessMonitoringRecord
 from core.models import ModuleConfiguration, User
 
@@ -40,15 +39,8 @@ def _copy_config():
 
     target = configurations.filter(module="business_monitoring").first()
     current = _read_config(target)
-    fields = {
-        "programmes": forms["programmes"],
-        **{key: legacy[key] for key in PERMISSION_KEYS if key in legacy},
-    }
-    if "programmes" in current:
-        programmes = {**fields["programmes"], **current["programmes"]}
-    else:
-        programmes = fields["programmes"]
-    payload = {**fields, **current, "programmes": programmes}
+    programmes = {**forms["programmes"], **current.get("programmes", {})}
+    payload = {**current, "programmes": programmes}
     if payload == current:
         return False
     if target is None:
